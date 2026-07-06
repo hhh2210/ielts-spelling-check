@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IELTS Spelling Check</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app">
+    <section class="practice" aria-label="IELTS spelling practice">
+      <header class="topbar">
+        <div>
+          <h1>IELTS Spelling Check</h1>
+          <p>看中文提示，听英文发音，手敲英文。严格按拼写判定。</p>
+        </div>
+        <button id="shuffleBtn" class="iconButton" type="button" title="重新洗牌" aria-label="重新洗牌">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20l6.2-6.2M15 8l6-5M21 16v5h-5M4 4l17 17"/></svg>
+        </button>
+      </header>
+
+      <div class="stats" aria-live="polite">
+        <div><strong id="doneCount">0</strong><span>已练</span></div>
+        <div><strong id="correctCount">0</strong><span>正确</span></div>
+        <div><strong id="streakCount">0</strong><span>连对</span></div>
+        <div><strong id="missCount">0</strong><span>队列</span></div>
+      </div>
+
+      <div class="progressShell" aria-label="练习进度">
+        <div id="progressBar" class="progressBar"></div>
+      </div>
+
+      <article class="promptPanel">
+        <div class="promptMeta">
+          <span id="modeLabel">全量练习</span>
+          <span id="positionLabel">1 / 100</span>
+        </div>
+        <div class="cueRow">
+          <div id="zhPrompt" class="zhPrompt">很多；大量</div>
+          <button id="speakBtn" class="speakButton" type="button" title="播放英文发音" aria-label="播放英文发音">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>
+          </button>
+        </div>
+        <div class="practiceOptions">
+          <label class="autoSpeak">
+            <input id="autoSpeakToggle" type="checkbox" checked>
+            <span>切题自动读音</span>
+          </label>
+          <button id="markBtn" class="markButton" type="button">Space 标记</button>
+        </div>
+        <form id="answerForm" class="answerForm" autocomplete="off">
+          <input id="answerInput" name="answer" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autofocus placeholder="type the English spelling">
+          <button class="checkButton" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            Check
+          </button>
+        </form>
+        <div id="feedback" class="feedback idle">按 Enter 检查；正确后自动进入下一题。</div>
+        <div id="speechStatus" class="speechStatus">发音来自浏览器语音合成；优先使用 en-GB / en-US 声音。</div>
+        <div id="answerReveal" class="answerReveal" hidden></div>
+      </article>
+
+      <div class="actions">
+        <button id="nextBtn" type="button">跳过 / 下一题</button>
+        <button id="reviewMistakesBtn" type="button">只练错词</button>
+        <button id="resetBtn" type="button">清空本轮</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="sideBlock">
+        <h2>Spelling instinct</h2>
+        <ul id="instinctList" class="instinctList"></ul>
+      </section>
+      <section class="sideBlock">
+        <h2>滚动队列</h2>
+        <div id="mistakes" class="mistakes empty">还没有错词。</div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="./data.js"></script>
+  <script src="./xdf-words.js"></script>
+  <script src="./spelling-variants.js"></script>
+  <script src="./review-scheduler.js"></script>
+  <script src="./storage.js"></script>
+  <script src="./app-helpers.js"></script>
+  <script src="./app-render.js"></script>
+  <script src="./speech.js"></script>
+  <script src="./app-events.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
