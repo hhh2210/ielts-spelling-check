@@ -216,7 +216,7 @@ svg {
   accent-color: var(--teal);
 }
 
-.markButton {
+.markButton, .deleteButton {
   min-height: 34px;
   padding: 0 12px;
   border: 1px solid #cddbd7;
@@ -232,6 +232,15 @@ svg {
   border-color: #e3c27b;
   background: #fff8e8;
   color: var(--amber);
+}
+
+.deleteButton {
+  border-color: #f0c2bc;
+  color: var(--red);
+}
+
+.deleteButton:hover {
+  background: #fff4f2;
 }
 
 .answerForm {

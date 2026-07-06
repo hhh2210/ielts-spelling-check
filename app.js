@@ -1,32 +1,9 @@
 const { words, patterns } = window.IELTSSpellingData;
 const wordByEn = new Map(words.map((word) => [word.en, word]));
 const wordByAnswer = new Map(words.map((word) => [window.SpellingVariants.normalize(word.en), word]));
-const { answerShape, hideAnswerInHint, escapeHtml, includeNewWords, knownDifferentWord } = window.AppHelpers;
+const { answerShape, hideAnswerInHint, escapeHtml, includeNewWords, filterExcluded, knownDifferentWord } = window.AppHelpers;
 
-const els = {
-  form: document.querySelector("#answerForm"),
-  input: document.querySelector("#answerInput"),
-  zh: document.querySelector("#zhPrompt"),
-  feedback: document.querySelector("#feedback"),
-  reveal: document.querySelector("#answerReveal"),
-  done: document.querySelector("#doneCount"),
-  correct: document.querySelector("#correctCount"),
-  streak: document.querySelector("#streakCount"),
-  miss: document.querySelector("#missCount"),
-  progress: document.querySelector("#progressBar"),
-  position: document.querySelector("#positionLabel"),
-  mode: document.querySelector("#modeLabel"),
-  mistakes: document.querySelector("#mistakes"),
-  instincts: document.querySelector("#instinctList"),
-  next: document.querySelector("#nextBtn"),
-  review: document.querySelector("#reviewMistakesBtn"),
-  reset: document.querySelector("#resetBtn"),
-  shuffle: document.querySelector("#shuffleBtn"),
-  mark: document.querySelector("#markBtn"),
-  speak: document.querySelector("#speakBtn"),
-  autoSpeak: document.querySelector("#autoSpeakToggle"),
-  speechStatus: document.querySelector("#speechStatus")
-};
+const els = window.AppHelpers.collectElements();
 
 const restoredState = window.AppHelpers.restoreState(words, wordByEn, shuffle);
 let deck = restoredState.deck;
@@ -35,8 +12,9 @@ let done = restoredState.done;
 let correct = restoredState.correct;
 let streak = restoredState.streak;
 let mistakes = restoredState.mistakes;
+let excluded = restoredState.excluded;
 let mode = restoredState.mode, hasUserInteracted = false;
-if (mode === "all") deck = includeNewWords(deck, words, shuffle);
+if (mode === "all") deck = includeNewWords(deck, words, shuffle, excluded);
 
 function shuffle(items) {
   const copy = [...items];
@@ -50,6 +28,10 @@ function shuffle(items) {
 function current() {
   if (index >= deck.length) index = 0;
   return deck[index];
+}
+
+function activeWords() {
+  return words.filter((item) => !excluded.has(item.en));
 }
 
 function render() {
@@ -204,8 +186,9 @@ function nextCard() {
   saveState();
 }
 
-function resetSession(nextDeck = shuffle([...words]), nextMode = "all") {
-  deck = nextDeck.length ? nextDeck : shuffle([...words]);
+function resetSession(nextDeck = shuffle(activeWords()), nextMode = "all") {
+  const cleanDeck = filterExcluded(nextDeck, excluded);
+  deck = cleanDeck.length ? cleanDeck : shuffle(activeWords());
   index = 0;
   done = 0;
   correct = 0;
@@ -246,7 +229,8 @@ function saveState() {
     correct,
     streak,
     mode,
-    mistakes
+    mistakes,
+    excluded
   });
 }
 
@@ -271,14 +255,29 @@ function shuffleAll() {
 function resetAll() {
   setInteracted();
   mistakes = [];
+  excluded = new Set();
   window.SpellingStorage.clear();
-  resetSession(shuffle([...words]), "all");
+  resetSession(shuffle(activeWords()), "all");
 }
 
 function reviewQueue() {
   setInteracted();
   const mistakeDeck = mistakes.map((entry) => wordByEn.get(entry.en)).filter(Boolean);
   resetSession(shuffle(mistakeDeck), mistakeDeck.length ? "mistakes" : "all");
+}
+
+function excludeCurrent() {
+  setInteracted();
+  const item = current();
+  excluded.add(item.en);
+  removeMistake(item.en);
+  deck = filterExcluded(deck, excluded);
+  if (index >= deck.length) index = 0;
+  if (deck.length === 0) deck = shuffle(activeWords());
+  els.reveal.hidden = true;
+  setFeedback("idle", "已排除这题；刷新后也不会回来，清空本轮可恢复。");
+  render();
+  saveState();
 }
 
 window.AppEvents.bind({
@@ -288,6 +287,7 @@ window.AppEvents.bind({
   goNext: () => { setInteracted(); nextCard(); },
   speak: () => { setInteracted(); speakCurrent(); },
   mark: () => { setInteracted(); markUncertain(current().en); },
+  exclude: excludeCurrent,
   shuffleAll,
   resetAll,
   reviewQueue

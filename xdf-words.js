@@ -225,7 +225,7 @@
 
   window.IELTSSpellingData.words.push(...additions);
   window.IELTSSpellingData.sources = {
-    base: 100,
+    base: existing.size,
     xdfPageListed: entries.length,
     xdfAdded: additions.length
   };
